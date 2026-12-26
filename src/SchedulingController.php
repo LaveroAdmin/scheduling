@@ -36,7 +36,14 @@ class SchedulingController
     public function runEvent(Request $request)
     {
         $scheduling = new Scheduling();
-        $id = $request->get('id');
+        $id = filter_var($request->get('id'), FILTER_VALIDATE_INT);
+        if ($id === false || $id < 1) {
+            return [
+                'status'  => false,
+                'message' => 'failed',
+                'data'    => 'Invalid task identifier.',
+            ];
+        }
         $startedAt = microtime(true);
 
         try {
@@ -56,7 +63,7 @@ class SchedulingController
                 'data'      => $output,
                 'duration'  => $durationMs,
             ];
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             $history = \Illuminate\Support\Facades\Cache::get('lavero_scheduling_history', []);
             $history[$id] = [
                 'last_run_at' => now()->toDateTimeString(),

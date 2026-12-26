@@ -102,25 +102,48 @@ class Scheduling extends Extension
      */
     public function runTask($id)
     {
-        set_time_limit(0);
+        $index = filter_var($id, FILTER_VALIDATE_INT);
+        if ($index === false || $index < 1) {
+            throw new \InvalidArgumentException('Invalid task identifier.');
+        }
 
         $events = $this->getKernelEvents();
-        if (!isset($events[$id - 1])) {
-            throw new \OutOfBoundsException("Task [{$id}] not found.");
+        if (!isset($events[$index - 1])) {
+            throw new \OutOfBoundsException("Task [{$index}] not found.");
         }
 
         /** @var \Illuminate\Console\Scheduling\Event $event */
-        $event = $events[$id - 1];
+        $event = $events[$index - 1];
+
+        $disabled = \Illuminate\Support\Facades\Cache::get('lavero_scheduling_disabled', []);
+        $formatted = $this->formatTask($event);
+        $taskName = (string) ($formatted['name'] ?? '');
+        if (is_array($disabled) && (in_array((string) $index, $disabled, true) || ($taskName !== '' && in_array($taskName, $disabled, true)))) {
+            throw new \RuntimeException('This task is currently disabled.');
+        }
 
         if (PHP_OS_FAMILY === 'Windows') {
             $event->command = Str::of($event->command)->replace('php-cgi.exe', 'php.exe');
         }
 
-        $event->sendOutputTo($this->getOutputTo());
+        $outputFile = tempnam(sys_get_temp_dir(), 'lavero_sched_');
+        if ($outputFile === false) {
+            throw new \RuntimeException('Unable to create temporary output file.');
+        }
 
-        $event->run(app());
+        $this->sendOutputTo = $outputFile;
+        $event->sendOutputTo($outputFile);
 
-        return $this->readOutput();
+        try {
+            $event->run(app());
+
+            return $this->readOutput();
+        } finally {
+            if (is_file($outputFile)) {
+                @unlink($outputFile);
+            }
+            $this->sendOutputTo = null;
+        }
     }
 
     /**
