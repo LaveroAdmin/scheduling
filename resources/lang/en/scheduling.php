@@ -10,4 +10,8 @@ return [
     'output'              => 'Output',
     'execution_succeeded' => 'Task executed successfully!',
     'execution_failed'    => 'Task execution failed!',
+    'last_run'            => 'Last run',
+    'status'              => 'Status',
+    'active'              => 'Active',
+    'disabled'            => 'Disabled',
 ];
