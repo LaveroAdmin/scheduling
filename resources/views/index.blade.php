@@ -3,12 +3,14 @@
 <style>
     .output-body {
         white-space: pre-wrap;
-        background: #000000;
-        color: #00fa4a;
-        padding: 10px;
-        border-radius: 0;
+        background: var(--la-console-bg, #0f172a);
+        color: #e2e8f0;
+        border: 1px solid var(--la-console-border, #1e293b);
+        padding: 14px 16px;
+        border-radius: var(--la-radius-md, 8px);
+        font-family: var(--la-font-mono, Consolas, "Courier New", monospace);
+        font-size: 0.81rem;
     }
-
 </style>
 
 <div class="card">
@@ -36,7 +38,7 @@
             <tr>
                 <td>{{ $taskId }}.</td>
                 <td><code>{{ $taskName }}</code></td>
-                <td><span class="label label-success">{{ $event['expression'] }}</span>&nbsp;{{ $event['readable'] }}</td>
+                <td><code class="la-code">{{ $event['expression'] }}</code>&nbsp;{{ $event['readable'] }}</td>
                 <td>{{ $event['nextRunDate'] }}</td>
                 <td class="small">
                     @if($runInfo)
@@ -48,7 +50,7 @@
                 </td>
                 <td>{{ $event['description'] }}</td>
                 <td>
-                    <button type="button" class="btn btn-xs {{ $isDisabled ? 'btn-outline-secondary' : 'btn-outline-success' }} toggle-task" data-task="{{ $taskName }}">
+                    <button type="button" class="btn btn-xs {{ $isDisabled ? 'btn-outline-secondary' : 'btn-soft-success' }} toggle-task" data-task="{{ $taskName }}">
                         {{ $isDisabled ? 'Disabled' : 'Active' }}
                     </button>
                 </td>
