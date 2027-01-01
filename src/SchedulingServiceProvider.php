@@ -16,6 +16,8 @@ class SchedulingServiceProvider extends ServiceProvider
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'lavero-admin-scheduling');
         $this->loadTranslationsFrom(__DIR__.'/../resources/lang', 'lavero-admin-scheduling');
 
+        $this->registerPublishing();
+
         Scheduling::boot();
 
         $this->app->booted(function () {
@@ -34,8 +36,28 @@ class SchedulingServiceProvider extends ServiceProvider
                     $key = $event->command ?? $event->description ?? '';
                     $event->when(static fn () => !in_array($key, $disabled, true));
                 }
-            } catch (\Throwable) {
+            } catch (\Throwable $e) {
             }
         });
+    }
+
+    /**
+     * Register publishable resources for safe customization.
+     *
+     * @return void
+     */
+    protected function registerPublishing()
+    {
+        $langPath = function_exists('lang_path')
+            ? lang_path('vendor/lavero-admin-scheduling')
+            : resource_path('lang/vendor/lavero-admin-scheduling');
+
+        $this->publishes([
+            __DIR__.'/../resources/views' => resource_path('views/vendor/lavero-admin-scheduling'),
+        ], 'lavero-admin-scheduling-views');
+
+        $this->publishes([
+            __DIR__.'/../resources/lang' => $langPath,
+        ], 'lavero-admin-scheduling-lang');
     }
 }

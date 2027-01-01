@@ -34,6 +34,16 @@ If the console shows errors like `sh: command not found`, specify your PHP binar
 PHP_BINARY=/path/to/your/php/binary
 ```
 
+## Publishing
+
+Publish extension resources safely for customization:
+
+```bash
+php artisan admin:publish scheduling
+php artisan vendor:publish --tag=lavero-admin-scheduling-views
+php artisan vendor:publish --tag=lavero-admin-scheduling-lang
+```
+
 ## License
 
 Licensed under [The MIT License (MIT)](LICENSE).
